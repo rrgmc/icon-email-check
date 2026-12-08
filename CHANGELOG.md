@@ -4,10 +4,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A r
 
 ## [Unreleased]
 
-### Fixed
-
-- The tray icon's tooltip no longer appears over other apps and stays there.
-
 ## [1.2.0] - 2026-11-25
 
 ### Added
