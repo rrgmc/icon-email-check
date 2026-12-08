@@ -23,9 +23,10 @@ qt_add_library(iec_core STATIC
     platform/TrayBadge.cpp platform/TrayBadge.h
     ui/AccountDialog.cpp ui/AccountDialog.h
     ui/MainWindow.cpp ui/MainWindow.h
+    ui/UpdateNotifier.cpp ui/UpdateNotifier.h
 )
 target_include_directories(iec_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(iec_core PUBLIC Qt6::Widgets Qt6::Network Qt6::Svg qt6keychain)
+target_link_libraries(iec_core PUBLIC Qt6::Widgets Qt6::Network Qt6::Svg qt6keychain shared::update_check)
 target_compile_definitions(iec_core PUBLIC
     IEC_VERSION="${PROJECT_VERSION}"
     IEC_GOOGLE_CLIENT_SETTINGS=$<BOOL:${IEC_GOOGLE_CLIENT_SETTINGS}>)
