@@ -46,15 +46,15 @@ jobs:
       # make-icons.sh regenerates the committed icons by hand; no build runs it.
       ignore: tools/make-icons.sh
       # Code only one platform compiles or packages: a pull request that changes it also builds that
-      # platform. Linux is always built, so it needs no line.
+      # platform. Linux is always built, so it needs no line; a file two platforms share is on each.
       platforms: |
-        windows: tools/build.ps1 tools/setup-qt.ps1 resources/app/app.ico resources/app/app.rc.in
-        macos: src/platform/*Mac.mm cmake/Info.plist.in resources/app/app.icns tools/setup-qt.sh tools/sign-macos.sh tools/package-macos.sh tools/notarise-macos.sh
-      # Shared files that still hold code for single platforms, and the package check: changing
-      # them builds every platform.
+        windows: src/platform/*Win.cpp src/platform/*Qt.cpp src/platform/ActiveSpaceNone.cpp cmake/platform/windows.cmake resources/app/app.ico resources/app/app.rc.in tools/build.ps1 tools/setup-qt.ps1
+        macos: src/platform/*Mac.mm src/platform/ForegroundNone.cpp cmake/platform/macos.cmake cmake/Info.plist.in resources/app/app.icns tools/setup-qt.sh tools/sign-macos.sh tools/package-macos.sh tools/notarise-macos.sh
+      # Files every platform reads in its own way: changing them builds every platform. The
+      # src/platform headers are the API each platform's files implement.
       full-paths: >-
-        src/platform/ src/main.cpp cmake/ CMakeLists.txt src/CMakeLists.txt tests/CMakeLists.txt
-        tools/check-package.py
+        CMakeLists.txt src/CMakeLists.txt tests/CMakeLists.txt cmake/Install.cmake
+        cmake/Dependencies.cmake src/platform/*.h tools/check-package.py
 
   build:
     needs: changes
