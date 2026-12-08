@@ -6,10 +6,10 @@ The app is written in Qt 6 (C++17, Qt Widgets) and built with CMake.
 
 ## Building
 
-You need CMake 3.21 or newer, Ninja, and Qt 6.8 or newer with Qt Network and Qt Svg. The first configure downloads [qtkeychain](https://github.com/frankosterfeld/qtkeychain) 0.15.0, so it needs the network.
+You need CMake 3.21 or newer, Ninja, and Qt 6.10 or newer with Qt Network and Qt Svg. The first configure downloads [qtkeychain](https://github.com/frankosterfeld/qtkeychain) 0.15.0, so it needs the network.
 
 ```sh
-cmake --preset dev -DCMAKE_PREFIX_PATH=<path to Qt, such as ~/Qt/6.8.3/macos>
+cmake --preset dev -DCMAKE_PREFIX_PATH=<path to Qt, such as ~/Qt/6.10.3/macos>
 cmake --build --preset dev
 ctest --preset dev
 ```
