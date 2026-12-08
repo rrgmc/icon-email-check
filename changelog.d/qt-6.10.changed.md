@@ -1,1 +1,0 @@
-- The app is built with Qt 6.10.3, up from Qt 6.8.3.
