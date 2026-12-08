@@ -57,25 +57,8 @@ qt_add_resources(iec_core icons
         "${PROJECT_SOURCE_DIR}/resources/icons/tray-mono-error.svg")
 
 qt_add_executable(IconEmailCheck WIN32 MACOSX_BUNDLE main.cpp)
-if(WIN32)
-    set(IEC_ICO_PATH "${PROJECT_SOURCE_DIR}/resources/app/app.ico")
-    configure_file("${PROJECT_SOURCE_DIR}/resources/app/app.rc.in" "${CMAKE_CURRENT_BINARY_DIR}/generated/app.rc" @ONLY)
-    target_sources(IconEmailCheck PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/app.rc")
-elseif(APPLE)
-    # The bundle's icon and identifier. The Finder and keychain prompts show
-    # the icon, and the keychain and Login Items know the app by its identifier.
-    set(bundle_icon "${PROJECT_SOURCE_DIR}/resources/app/app.icns")
-    set_source_files_properties("${bundle_icon}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-    target_sources(IconEmailCheck PRIVATE "${bundle_icon}")
-    set_target_properties(IconEmailCheck PROPERTIES
-        MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/cmake/Info.plist.in"
-        MACOSX_BUNDLE_ICON_FILE app.icns
-        MACOSX_BUNDLE_GUI_IDENTIFIER com.rrgmc.iconemailcheck
-        MACOSX_BUNDLE_BUNDLE_NAME "Icon Email Check"
-        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
-        MACOSX_BUNDLE_COPYRIGHT "Copyright (c) 2026 rrgmc")
-endif()
+# The icon, and on macOS the bundle: cmake/platform/<system>.cmake.
+iec_platform_app(IconEmailCheck)
 target_link_libraries(IconEmailCheck PRIVATE iec_core)
 iec_set_warnings(IconEmailCheck)
 iec_add_bin_folder(IconEmailCheck)
