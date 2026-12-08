@@ -23,7 +23,7 @@ namespace iec::platform {
 // click count of an event that is no longer a mouse event. With nothing
 // unread, the status item shows a template image, which macOS draws in the
 // menu bar's colour; with unread mail, a blue envelope with the account dots
-// and the count as its title. Elsewhere it wraps QSystemTrayIcon, in Tray.cpp: a grey
+// and the count as its title. Elsewhere it wraps QSystemTrayIcon, in TrayQt.cpp: a grey
 // outline with nothing unread, and a blue envelope with the count in a red
 // badge with unread mail.
 class Tray : public QObject

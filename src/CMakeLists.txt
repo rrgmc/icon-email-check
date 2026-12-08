@@ -15,11 +15,11 @@ qt_add_library(iec_core STATIC
     mail/MailMonitor.cpp mail/MailMonitor.h
     mail/MimeHeaders.cpp mail/MimeHeaders.h
     mail/Network.cpp mail/Network.h
-    platform/ActiveSpace.cpp platform/ActiveSpace.h
-    platform/Foreground.cpp platform/Foreground.h
-    platform/LoginItem.cpp platform/LoginItem.h
-    platform/Notifier.cpp platform/Notifier.h
-    platform/Tray.cpp platform/Tray.h
+    platform/ActiveSpace.h
+    platform/Foreground.h
+    platform/LoginItem.h
+    platform/Notifier.h
+    platform/Tray.h
     platform/TrayBadge.cpp platform/TrayBadge.h
     ui/AccountDialog.cpp ui/AccountDialog.h
     ui/MainWindow.cpp ui/MainWindow.h
@@ -34,14 +34,23 @@ set_source_files_properties(Settings.cpp PROPERTIES COMPILE_DEFINITIONS
     "IEC_GOOGLE_CLIENT_ID=\"${IEC_GOOGLE_CLIENT_ID}\";IEC_GOOGLE_CLIENT_SECRET=\"${IEC_GOOGLE_CLIENT_SECRET}\"")
 iec_set_warnings(iec_core)
 
-# macOS code in Objective-C++, built with ARC.
-if(APPLE)
+# Each system's own code, in src/platform/: one file per system behind one
+# header. macOS code is Objective-C++, built with ARC.
+if(WIN32)
+    target_sources(iec_core PRIVATE
+        platform/ActiveSpaceNone.cpp platform/ForegroundWin.cpp platform/LoginItemWin.cpp
+        platform/NotifierQt.cpp platform/TrayQt.cpp)
+elseif(APPLE)
     set(mac_sources
         platform/ActiveSpaceMac.mm platform/LoginItemMac.mm platform/NotifierMac.mm platform/TrayMac.mm)
-    target_sources(iec_core PRIVATE ${mac_sources})
+    target_sources(iec_core PRIVATE ${mac_sources} platform/ForegroundNone.cpp)
     set_source_files_properties(${mac_sources} PROPERTIES COMPILE_OPTIONS -fobjc-arc)
     target_link_libraries(iec_core PRIVATE
         "-framework AppKit" "-framework ServiceManagement" "-framework UserNotifications")
+else()
+    target_sources(iec_core PRIVATE
+        platform/ActiveSpaceNone.cpp platform/ForegroundNone.cpp platform/LoginItemLinux.cpp
+        platform/NotifierQt.cpp platform/TrayQt.cpp)
 endif()
 
 qt_add_resources(iec_core icons

@@ -11,7 +11,7 @@ class Tray;
 
 // Desktop notifications for new email.
 //
-// On Windows and Linux they are the tray icon's messages, in Notifier.cpp. The
+// On Windows and Linux they are the tray icon's messages, in NotifierQt.cpp. The
 // system shows one at a time, so a click always belongs to the last one sent.
 // On macOS they go through the User Notifications framework, in
 // NotifierMac.mm, which asks the user for permission the first time. That
