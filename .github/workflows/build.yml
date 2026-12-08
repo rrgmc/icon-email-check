@@ -8,6 +8,7 @@
 #         release-tag: ${{ github.ref_name }}   # gives the version
 #         macos-signing: developer-id           # sign and notarise
 #         full: 'false'                         # Linux only, for a quick pull request check
+#         platforms: '["macos"]'                # plus these systems, with full 'false'
 #       secrets: inherit
 #
 # The build jobs hold only the Google OAuth client, which the app needs at
@@ -35,6 +36,10 @@ on:
         description: "'false' builds on Linux only (pull requests that cannot break one system alone); anything else builds on Windows, macOS and Linux"
         type: string
         default: 'true'
+      platforms:
+        description: With full 'false', a JSON list of the other systems to build as well (windows, macos), whose own code changed
+        type: string
+        default: '[]'
     secrets:
       IEC_GOOGLE_CLIENT_ID:
         description: The Google OAuth client ID to build in. Without it, the app has no built-in client
@@ -75,6 +80,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
 
@@ -98,6 +104,22 @@ jobs:
           echo "Building version $version."
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      # Every system, or Linux and the systems whose own code changed.
+      - name: Systems
+        id: matrix
+        env:
+          FULL: ${{ inputs.full }}
+          PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          if [ "$FULL" != false ]; then
+            matrix='["windows-2022", "macos-15", "ubuntu-24.04"]'
+          else
+            matrix=$(jq -c '(if index("windows") then ["windows-2022"] else [] end)
+              + (if index("macos") then ["macos-15"] else [] end) + ["ubuntu-24.04"]' <<< "${PLATFORMS:-[]}")
+          fi
+          echo "Building on $matrix."
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   build:
     name: build (${{ matrix.os }})
     needs: prepare
@@ -105,7 +127,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.full == 'false' && '["ubuntu-24.04"]' || '["windows-2022", "macos-15", "ubuntu-24.04"]') }}
+        os: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       # CMake reads these at configure time. A pull request from a fork gets

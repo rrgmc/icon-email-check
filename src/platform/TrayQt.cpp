@@ -2,8 +2,7 @@
 
 #include "platform/TrayBadge.h"
 
-// macOS has its own implementation in TrayMac.mm.
-#if !defined(Q_OS_MACOS)
+// Windows and Linux: Qt's QSystemTrayIcon. macOS has its own in TrayMac.mm.
 
 #include <QCursor>
 #include <QIcon>
@@ -78,5 +77,3 @@ void Tray::showMessage(const QString &title, const QString &text)
 void Tray::setDockIconVisible(bool visible) { Q_UNUSED(visible); }
 
 } // namespace iec::platform
-
-#endif

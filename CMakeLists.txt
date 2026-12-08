@@ -44,14 +44,6 @@ endif()
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Network Svg Test)
 qt_standard_project_setup()
 
-# Qt 6.8's FindWrapOpenGL links the AGL framework, which Xcode 26 no longer
-# ships. Nothing here uses AGL, so drop it.
-if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
-    get_target_property(_gl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
-    list(FILTER _gl_libs EXCLUDE REGEX "AGL")
-    set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${_gl_libs}")
-endif()
-
 option(IEC_WERROR "Treat compiler warnings as errors" OFF)
 
 # The Google OAuth client that "Sign in with Google" uses, built into the app.
@@ -78,32 +70,17 @@ else()
     message(STATUS "Google sign-in: no built-in client; settings section ${IEC_GOOGLE_CLIENT_SETTINGS}")
 endif()
 
-# macOS keeps a list of the apps that may read each keychain entry. An ad hoc
-# signature changes with every build, so macOS would ask again after each one.
-# A certificate gives each build the same identity.
-set(IEC_MACOS_SIGN_IDENTITY "$ENV{IEC_MACOS_SIGN_IDENTITY}" CACHE STRING
-    "macOS: the certificate that signs the app bundle. Empty uses IEC_MACOS_DEFAULT_SIGN_IDENTITY when the keychain has it")
-set(IEC_MACOS_DEFAULT_SIGN_IDENTITY "Apple Development: Rangel Reale (B6EDST9Q92)")
-set(IEC_MACOS_SIGN_IDENTITY_USED "${IEC_MACOS_SIGN_IDENTITY}")
-if(APPLE AND NOT IEC_MACOS_SIGN_IDENTITY_USED)
-    execute_process(COMMAND security find-identity -v -p codesigning
-        OUTPUT_VARIABLE _identities ERROR_QUIET)
-    string(FIND "${_identities}" "\"${IEC_MACOS_DEFAULT_SIGN_IDENTITY}\"" _found)
-    if(_found GREATER -1)
-        set(IEC_MACOS_SIGN_IDENTITY_USED "${IEC_MACOS_DEFAULT_SIGN_IDENTITY}")
-    endif()
-endif()
-if(APPLE)
-    if(IEC_MACOS_SIGN_IDENTITY_USED)
-        message(STATUS "Signing the app bundle with ${IEC_MACOS_SIGN_IDENTITY_USED}")
-    else()
-        message(STATUS "Signing the app bundle ad hoc")
-    endif()
-endif()
-
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(Dependencies)
-include(Deploy)
+# What only one system has: the app's icon and bundle, the bin folder, and
+# the install and package steps that differ.
+if(WIN32)
+    include(platform/windows)
+elseif(APPLE)
+    include(platform/macos)
+else()
+    include(platform/linux)
+endif()
 include(Install)
 
 function(iec_set_warnings target)

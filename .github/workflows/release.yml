@@ -1,10 +1,12 @@
-# Managed by personal-rules (v0.3.1); /personal-rules:check compares it with the template. The
-# build is this repository's own build.yml, in place of the shared cpp-release.yml.
+# Written for this repository (custom: release in .github/personal-rules.yml), after the
+# personal-rules v0.11.0 template; /personal-rules:check audits what the rules rely on. The build is
+# this repository's own build.yml, in place of the shared cpp-release.yml.
 name: Release
 
 # Pushing a tag vX.Y.Z (or vX.Y.Z-rc.N, a prerelease) checks it, builds the Windows setup, the
 # macOS disk image and the Linux .deb package, and publishes the GitHub release. The tag gives the
-# version. The build jobs hold no signing secrets: on macOS, a separate job signs and notarises the
+# version. CI runs on the tag, on every platform, before the release is published. The build jobs
+# hold no signing secrets: on macOS, a separate job signs and notarises the
 # disk image with the Developer ID, from the secrets of the environment "release". To redo a
 # failed run, re-run its failed jobs, or run this workflow by hand from its tag.
 run-name: Release ${{ github.ref_name }}
@@ -26,7 +28,14 @@ jobs:
   # (IEC_VERSION), so no manifest is compared.
   check:
     if: github.ref_type == 'tag'
-    uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.3.1
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.11.0
+
+  # The release gate: every platform must pass CI before the release is published. CI reads the
+  # Google client.
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
 
   build:
     needs: check
@@ -40,10 +49,10 @@ jobs:
   # Attaches the release-* artifacts with a SHA256SUMS.txt; the notes are the version's section of
   # CHANGELOG.md.
   publish:
-    needs: [check, build]
+    needs: [check, ci, build]
     permissions:
       contents: write
-    uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.3.1
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.11.0
     with:
       tag: ${{ needs.check.outputs.tag }}
       version: ${{ needs.check.outputs.version }}
