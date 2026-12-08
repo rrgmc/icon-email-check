@@ -46,8 +46,10 @@ jobs:
     # The build jobs read the Google client; only the signing job reads the signing secrets.
     secrets: inherit
 
-  # Attaches the release-* artifacts with a SHA256SUMS.txt; the notes are the version's section of
-  # CHANGELOG.md.
+  # Attaches the release-* artifacts with a SHA256SUMS.txt and update.json; the notes are the
+  # version's section of CHANGELOG.md. update.json tells installed copies about the new version
+  # (src/ui/UpdateNotifier.cpp). Its download keys are set here, so a renamed package fails the
+  # release instead of dropping a system from update.json.
   publish:
     needs: [check, ci, build]
     permissions:
@@ -58,3 +60,8 @@ jobs:
       version: ${{ needs.check.outputs.version }}
       prerelease: ${{ needs.check.outputs.prerelease }}
       title: Icon Email Check ${{ needs.check.outputs.tag }}
+      update-manifest: true
+      update-assets: |
+        windows-x86_64 icon-email-check-*-win64.exe
+        macos icon-email-check-*-macos.dmg
+        linux-x86_64 icon-email-check_*_amd64.deb

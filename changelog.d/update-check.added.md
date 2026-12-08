@@ -1,0 +1,1 @@
+- The app tells you when a new version is out. Once a day it checks GitHub for a newer release; a notification and the tray menu then offer to download it. **Check for Updates…** in the tray menu checks at once, and a setting turns the daily check off.

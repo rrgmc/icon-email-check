@@ -2,11 +2,13 @@
 
 This file is for people who build, change or release Icon Email Check. [README.md](README.md) describes the app for its users.
 
-The app is written in Qt 6 (C++17, Qt Widgets) and built with CMake.
+The app is written in Qt 6 (C++20, Qt Widgets) and built with CMake.
 
 ## Building
 
-You need CMake 3.21 or newer, Ninja, and Qt 6.10 or newer with Qt Network and Qt Svg. The first configure downloads [qtkeychain](https://github.com/frankosterfeld/qtkeychain) 0.15.0, so it needs the network.
+You need CMake 3.25 or newer, Ninja, and Qt 6.10 or newer with Qt Network and Qt Svg. The first configure downloads [qtkeychain](https://github.com/frankosterfeld/qtkeychain) 0.15.0 and the update-check module of [personal-ai-shared](https://github.com/RangelReale/personal-ai-shared) v0.2.0, so it needs the network. To use a local checkout of personal-ai-shared, add `-DFETCHCONTENT_SOURCE_DIR_PERSONAL_AI_SHARED=<its folder>`.
+
+To try the new version notice, set `IEC_UPDATE_URL` to the URL or path of an `update.json`, and choose **Check for Updates…**.
 
 ```sh
 cmake --preset dev -DCMAKE_PREFIX_PATH=<path to Qt, such as ~/Qt/6.10.3/macos>

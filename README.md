@@ -19,6 +19,7 @@ Icon Email Check is a tray app for macOS, Windows and Linux. It counts the unrea
 - **Starts at sign-in** if you choose, and **starts in the tray** without a window.
 - **Passwords and sign-in tokens stay in the system keychain**: the macOS Keychain, the Windows Credential Manager, or the Secret Service on Linux.
 - **Nothing is marked read.** The app only reads; it never changes your mail.
+- **Tells you about a new version.** Once a day the app checks GitHub for a newer release, and the tray menu offers to download it. **Check for Updates…** in the tray menu checks at once. To turn the daily check off, clear **Check for a new version once a day** in the settings.
 
 ## Installing
 
@@ -64,7 +65,7 @@ This needs no Google sign-in in the app. Turn on 2-Step Verification for the Goo
 
 ## Privacy
 
-The app reads only what it needs to count unread email, keeps passwords and sign-in tokens in your computer's keychain, and sends nothing to anyone but Google or your mail server. The [privacy policy](docs/privacy.md) says exactly what it reads.
+The app reads only what it needs to count unread email, keeps passwords and sign-in tokens in your computer's keychain, and sends nothing to anyone but Google, your mail server, and GitHub, where it checks for a new version. The [privacy policy](docs/privacy.md) says exactly what it reads.
 
 ## Building from source
 
