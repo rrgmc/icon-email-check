@@ -1,1 +1,0 @@
-- The tray icon's tooltip no longer appears over other apps and stays there.

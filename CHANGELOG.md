@@ -4,6 +4,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A r
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-08
+
+### Added
+
+- The app tells you when a new version is out. Once a day it checks GitHub for a newer release; a notification and the tray menu then offer to download it. **Check for Updates…** in the tray menu checks at once, and a setting turns the daily check off.
+
+### Changed
+
+- The app is built with Qt 6.10.3, up from Qt 6.8.3.
+
+### Fixed
+
+- The tray icon's tooltip no longer appears over other apps and stays there.
+
 ## [1.2.0] - 2026-11-25
 
 ### Added
