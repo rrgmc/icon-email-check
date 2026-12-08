@@ -72,7 +72,7 @@ permissions:
   contents: read
 
 env:
-  QT_VERSION: 6.8.3
+  QT_VERSION: 6.10.3
   CTEST_PARALLEL_LEVEL: 4
 
 jobs:

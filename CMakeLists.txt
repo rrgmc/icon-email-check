@@ -41,7 +41,7 @@ if(IEC_CCACHE)
     set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>")
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Network Svg Test)
+find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Widgets Network Svg Test)
 qt_standard_project_setup()
 
 option(IEC_WERROR "Treat compiler warnings as errors" OFF)
