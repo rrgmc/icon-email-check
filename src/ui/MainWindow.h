@@ -44,6 +44,10 @@ public:
     // Saves the window's place. Called before the app quits.
     void saveState();
 
+signals:
+    // Help > Check for Updates…; main.cpp connects it to the UpdateNotifier.
+    void checkForUpdatesRequested();
+
 protected:
     void closeEvent(QCloseEvent *event) override;
     // Watches the app for its quit event. Qt 6 closes every window before it
@@ -82,6 +86,7 @@ private:
     QLabel *m_signInApproval = nullptr;
     QCheckBox *m_startHidden = nullptr;
     QCheckBox *m_notifications = nullptr;
+    QCheckBox *m_checkForUpdates = nullptr;
     QLineEdit *m_clientId = nullptr;
     QLineEdit *m_clientSecret = nullptr;
 };

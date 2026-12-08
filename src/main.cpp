@@ -5,6 +5,7 @@
 #include "mail/MailMonitor.h"
 #include "platform/LoginItem.h"
 #include "ui/MainWindow.h"
+#include "ui/UpdateNotifier.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -44,13 +45,16 @@ int main(int argc, char *argv[])
     iec::SecretStore secrets;
     iec::MailMonitor monitor(&secrets, [&settings] { return settings.googleClient(); });
     iec::MainWindow window(&settings, &secrets, &monitor);
-    iec::App tray(&settings, &monitor, &window);
+    iec::UpdateNotifier updates(&settings, &window);
+    iec::App tray(&settings, &monitor, &window, &updates);
     monitor.setAccounts(settings.accounts());
 
     QObject::connect(&instance, &iec::SingleInstance::activationRequested, &window, &iec::MainWindow::showAndRaise);
     QObject::connect(&app, &QApplication::aboutToQuit, &window, &iec::MainWindow::saveState);
 
     tray.startTray();
+    QObject::connect(&window, &iec::MainWindow::checkForUpdatesRequested, &updates, &iec::UpdateNotifier::checkNow);
+    updates.start();
 
     // Started at sign-in, the app waits in the tray until it is called.
     // Windows and Linux pass --hidden; a macOS login item gets no arguments,

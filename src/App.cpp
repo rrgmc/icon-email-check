@@ -5,6 +5,7 @@
 #include "platform/Notifier.h"
 #include "platform/Tray.h"
 #include "ui/MainWindow.h"
+#include "ui/UpdateNotifier.h"
 
 #include <QAction>
 #include <QApplication>
@@ -33,13 +34,17 @@ QString messageLine(const MailSummary &m)
 // QMenu treats & as a mnemonic; a literal one is written &&.
 QString menuText(const QString &text) { return QString(text).replace(QLatin1Char('&'), QLatin1String("&&")); }
 
+// The notification id of the new version notice; account ids are UUIDs.
+const QString UpdateNotificationId = QStringLiteral("update");
+
 } // namespace
 
-App::App(Settings *settings, MailMonitor *monitor, MainWindow *window, QObject *parent)
+App::App(Settings *settings, MailMonitor *monitor, MainWindow *window, UpdateNotifier *updates, QObject *parent)
     : QObject(parent)
     , m_settings(settings)
     , m_monitor(monitor)
     , m_window(window)
+    , m_updates(updates)
 {
     m_menu = new QMenu;
     rebuildMenu();
@@ -53,6 +58,7 @@ App::App(Settings *settings, MailMonitor *monitor, MainWindow *window, QObject *
     });
     connect(m_monitor, &MailMonitor::changed, &m_refresh, qOverload<>(&QTimer::start));
     connect(m_monitor, &MailMonitor::newMail, this, &App::onNewMail);
+    connect(m_updates, &UpdateNotifier::changed, this, &App::onUpdateChanged);
 }
 
 App::~App()
@@ -73,7 +79,12 @@ void App::startTray()
     m_tray = new platform::Tray(QApplication::applicationDisplayName(), m_menu, this);
     connect(m_tray, &platform::Tray::reopened, m_window, &MainWindow::showAndRaise);
     m_notifier = new platform::Notifier(m_tray, this);
-    connect(m_notifier, &platform::Notifier::clicked, this, &App::openInbox);
+    connect(m_notifier, &platform::Notifier::clicked, this, [this](const QString &id) {
+        if (id == UpdateNotificationId)
+            m_updates->showNotice();
+        else
+            openInbox(id);
+    });
     m_window->setTray(m_tray);
     // An app started hidden shows no Dock icon on macOS.
     if (!m_window->isVisible())
@@ -84,6 +95,10 @@ void App::startTray()
 void App::rebuildMenu()
 {
     m_menu->clear();
+    if (const auto &update = m_updates->update()) {
+        m_menu->addAction(tr("Version %1 Is Available…").arg(update->version), m_updates, &UpdateNotifier::showNotice);
+        m_menu->addSeparator();
+    }
     const QList<Account> &accounts = m_monitor->accounts();
     bool any = false;
     for (const Account &account : accounts) {
@@ -136,6 +151,7 @@ void App::rebuildMenu()
         m_window->showAndRaise();
         m_window->showAbout();
     });
+    m_menu->addAction(tr("Check for Updates…"), m_updates, &UpdateNotifier::checkNow);
     m_menu->addSeparator();
     // Under a modal dialog, which may hold unsaved input, the dialog comes to
     // the front instead.
@@ -190,6 +206,18 @@ void App::onNewMail(const Account &account, int newCount, const QList<MailSummar
     if (lines.isEmpty())
         lines << tr("%n unread", nullptr, m_monitor->state(account.id).unread);
     m_notifier->show(title, lines.join(QLatin1Char('\n')), account.id);
+}
+
+void App::onUpdateChanged()
+{
+    m_refresh.start();
+    const auto &update = m_updates->update();
+    // One notification for each new version, while the app runs.
+    if (!update || !m_notifier || update->version == m_notifiedVersion)
+        return;
+    m_notifiedVersion = update->version;
+    m_notifier->show(tr("%1 %2 is available").arg(QApplication::applicationDisplayName(), update->version),
+                     tr("Click to see what is new and download it."), UpdateNotificationId);
 }
 
 void App::openInbox(const QString &accountId)

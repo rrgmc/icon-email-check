@@ -14,6 +14,7 @@ namespace iec {
 class MailMonitor;
 class MainWindow;
 class Settings;
+class UpdateNotifier;
 
 namespace platform {
 class Notifier;
@@ -27,7 +28,8 @@ class App : public QObject
     Q_OBJECT
 
 public:
-    App(Settings *settings, MailMonitor *monitor, MainWindow *window, QObject *parent = nullptr);
+    App(Settings *settings, MailMonitor *monitor, MainWindow *window, UpdateNotifier *updates,
+        QObject *parent = nullptr);
     ~App() override;
 
     // Makes the tray icon. At sign-in the taskbar may not be ready, so it
@@ -42,10 +44,13 @@ private:
     void rebuildMenu();
     void onNewMail(const Account &account, int newCount, const QList<MailSummary> &messages);
     void openInbox(const QString &accountId);
+    void onUpdateChanged();
 
     Settings *m_settings;
     MailMonitor *m_monitor;
     MainWindow *m_window;
+    UpdateNotifier *m_updates;
+    QString m_notifiedVersion;  // the new version a notification already told about
     QMenu *m_menu = nullptr;
     platform::Tray *m_tray = nullptr;
     platform::Notifier *m_notifier = nullptr;
