@@ -58,7 +58,7 @@ private:
 
     Settings *m_settings;
     MainWindow *m_window;
-    shared::update_check::Checker *m_checker;
+    shared::update_check::Checker *m_checker = nullptr;
     QTimer m_timer;
     bool m_manual = false;  // the running check was asked for
     std::optional<shared::update_check::Update> m_update;

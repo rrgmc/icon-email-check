@@ -28,11 +28,13 @@ UpdateNotifier::UpdateNotifier(Settings *settings, MainWindow *window, QObject *
     : QObject(parent)
     , m_settings(settings)
     , m_window(window)
-    , m_checker(new uc::Checker({.appName = QStringLiteral("icon-email-check"),
-                                 .currentVersion = QApplication::applicationVersion(),
-                                 .manifestUrl = manifestUrl()},
-                                this))
 {
+    // Field by field: GCC warns about the fields a designated initializer leaves out.
+    uc::Checker::Options options;
+    options.appName = QStringLiteral("icon-email-check");
+    options.currentVersion = QApplication::applicationVersion();
+    options.manifestUrl = manifestUrl();
+    m_checker = new uc::Checker(std::move(options), this);
     connect(m_checker, &uc::Checker::finished, this, &UpdateNotifier::onFinished);
     m_timer.setInterval(RecheckInterval);
     connect(&m_timer, &QTimer::timeout, this, &UpdateNotifier::checkAutomatically);
