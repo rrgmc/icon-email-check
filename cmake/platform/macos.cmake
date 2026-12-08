@@ -6,14 +6,6 @@
 set(IEC_APP_DIR .)
 set(IEC_DEPLOY_OPTIONS)
 
-# Qt 6.8's FindWrapOpenGL links the AGL framework, which Xcode 26 no longer
-# ships. Nothing here uses AGL, so drop it.
-if(TARGET WrapOpenGL::WrapOpenGL)
-    get_target_property(_gl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
-    list(FILTER _gl_libs EXCLUDE REGEX "AGL")
-    set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${_gl_libs}")
-endif()
-
 # macOS keeps a list of the apps that may read each keychain entry. An ad hoc
 # signature changes with every build, so macOS would ask again after each one.
 # A certificate gives each build the same identity.

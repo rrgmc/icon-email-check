@@ -1,6 +1,6 @@
 #!/bin/sh
 # Downloads the prebuilt Qt that the app builds against, with aqtinstall.
-# Requires uv (https://docs.astral.sh/uv/). CI uses this; locally any Qt 6.8
+# Requires uv (https://docs.astral.sh/uv/). CI uses this; locally any Qt 6.10
 # or newer works.
 #
 # Qt goes into the folder named by the environment variable IEC_QT_ROOT, or
@@ -10,7 +10,7 @@
 
 set -eu
 
-QT_VERSION=6.8.3
+QT_VERSION=6.10.3
 
 case "$(uname -s)" in
     Darwin) QT_HOST=mac; QT_ARCH=clang_64; QT_ARCH_DIR=macos; QT_EXTRA_ARCHIVES=; PLUGIN_SUFFIX=dylib ;;
