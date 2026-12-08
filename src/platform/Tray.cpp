@@ -63,7 +63,12 @@ void Tray::setState(State state, int count, const QList<QColor> &dots)
     d->icon->setIcon(withTrayBadge(base, count, shown));
 }
 
-void Tray::setToolTip(const QString &toolTip) { d->icon->setToolTip(toolTip); }
+void Tray::setToolTip(const QString &toolTip)
+{
+    // Each check sets the tooltip. Only a change reaches the system.
+    if (d->icon->toolTip() != toolTip)
+        d->icon->setToolTip(toolTip);
+}
 
 void Tray::showMessage(const QString &title, const QString &text)
 {
