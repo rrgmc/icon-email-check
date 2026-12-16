@@ -13,8 +13,7 @@ run-name: >-
 on:
   push:
     branches: [master]
-  # labeled/unlabeled: the label ci:full runs every platform, and no-changelog re-runs the changelog
-  # check.
+  # labeled/unlabeled: the label ci:full runs every platform.
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   # The merge queue's runs, when the repository turns the queue on; they run every platform.
@@ -39,7 +38,7 @@ jobs:
   # label ci:full run every platform. `ci-mode: full` in .github/personal-rules.yml runs every
   # platform every time (/personal-rules:ci-mode full).
   changes:
-    uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v0.11.0
+    uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v0.15.0
     with:
       version-files: CMakeLists.txt
       # More paths that never need a build (docs, *.md, .claude/ and editor settings are built in).
@@ -72,9 +71,7 @@ jobs:
   changelog:
     needs: changes
     if: github.event_name == 'pull_request'
-    uses: RangelReale/personal-ai-rules/.github/workflows/changelog-check.yml@v0.11.0
-    with:
-      kind: ${{ needs.changes.outputs.kind }}
+    uses: RangelReale/personal-ai-rules/.github/workflows/changelog-check.yml@v0.15.0
 
   # The only check the ruleset requires. Skipped jobs pass, so jobs can be added without touching
   # the ruleset: list every other job in needs.

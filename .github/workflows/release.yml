@@ -28,7 +28,7 @@ jobs:
   # (IEC_VERSION), so no manifest is compared.
   check:
     if: github.ref_type == 'tag'
-    uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.11.0
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.15.0
 
   # The release gate: every platform must pass CI before the release is published. CI reads the
   # Google client.
@@ -54,7 +54,7 @@ jobs:
     needs: [check, ci, build]
     permissions:
       contents: write
-    uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.11.0
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.15.0
     with:
       tag: ${{ needs.check.outputs.tag }}
       version: ${{ needs.check.outputs.version }}
