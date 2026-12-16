@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A r
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-16
+
+### Fixed
+
+- Windows: the setup and the uninstaller close a running Icon Email Check first, instead of failing to
+  replace or remove its files.
+
 ## [1.3.0] - 2026-12-08
 
 ### Added
