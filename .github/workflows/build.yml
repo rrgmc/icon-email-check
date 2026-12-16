@@ -153,7 +153,7 @@ jobs:
       # save the cache: a pull request's cache is visible to that pull request
       # only, and would push master's out of the 10 GB limit.
       - name: Cache compiling
-        uses: hendrikmuhs/ccache-action@v1.2.24
+        uses: hendrikmuhs/ccache-action@v1.2.28
         with:
           key: ${{ matrix.os }}-ci
           max-size: 300M
