@@ -36,6 +36,9 @@ void Settings::setStartHidden(bool on) { QSettings().setValue(QStringLiteral("ap
 bool Settings::notifications() const { return QSettings().value(QStringLiteral("app/notifications"), true).toBool(); }
 void Settings::setNotifications(bool on) { QSettings().setValue(QStringLiteral("app/notifications"), on); }
 
+bool Settings::checkForUpdates() const { return QSettings().value(QStringLiteral("updates/enabled"), true).toBool(); }
+void Settings::setCheckForUpdates(bool on) { QSettings().setValue(QStringLiteral("updates/enabled"), on); }
+
 gmail::OAuthClient Settings::googleClient() const
 {
     if (!googleClientSettings)

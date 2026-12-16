@@ -1,7 +1,6 @@
 #include "platform/Notifier.h"
 
-// macOS has its own implementation in NotifierMac.mm.
-#if !defined(Q_OS_MACOS)
+// Windows and Linux: the tray icon's messages. macOS has its own in NotifierMac.mm.
 
 #include "platform/Tray.h"
 
@@ -30,5 +29,3 @@ void Notifier::show(const QString &title, const QString &text, const QString &id
 }
 
 } // namespace iec::platform
-
-#endif

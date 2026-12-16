@@ -1,6 +1,7 @@
-# Managed by personal-rules (v0.3.1); /personal-rules:check compares it with the template. The
-# build is this repository's own build.yml (it builds in the Google client, checks the packages and
-# makes them), in place of the shared cpp-ci.yml.
+# Written for this repository (custom: ci in .github/personal-rules.yml), after the personal-rules
+# v0.11.0 template; /personal-rules:check audits what the rules rely on. The build is this
+# repository's own build.yml (it builds in the Google client, checks the packages and makes them),
+# in place of the shared cpp-ci.yml.
 name: CI
 
 # Pull request runs are titled "PR #<number>: <title>"; an empty run-name keeps GitHub's default.
@@ -12,35 +13,48 @@ run-name: >-
 on:
   push:
     branches: [master]
-  # labeled/unlabeled: adding the no-changelog label re-runs the changelog check.
+  # labeled/unlabeled: the label ci:full runs every platform, and no-changelog re-runs the changelog
+  # check.
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  # The merge queue's runs, when the repository turns the queue on; they run every platform.
+  merge_group:
+  # The release runs this workflow on the tag, with every platform, before it publishes.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A new push to a pull request cancels its older run; runs on master all finish, since they fill
-# the caches that pull requests read.
+# A new push to a pull request cancels its older run; every other run has a group of its own, because
+# a group keeps one waiting run and cancels the rest, and the full runs on master must all finish
+# (they also fill the caches that pull requests read).
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # docs, version or code, and which parts changed: docs-only and version-only changes skip builds.
+  # Tiered CI: a pull request builds on Linux; pushes to master, the merge queue, releases and the
+  # label ci:full run every platform. `ci-mode: full` in .github/personal-rules.yml runs every
+  # platform every time (/personal-rules:ci-mode full).
   changes:
-    uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v0.3.1
+    uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v0.11.0
     with:
       version-files: CMakeLists.txt
       # More paths that never need a build (docs, *.md, .claude/ and editor settings are built in).
       # make-icons.sh regenerates the committed icons by hand; no build runs it.
       ignore: tools/make-icons.sh
-      # Pull requests build on Linux only, unless they change code that only Windows or macOS
-      # builds: the platform code, packaging and the scripts the other systems run.
+      # Code only one platform compiles or packages: a pull request that changes it also builds that
+      # platform. Linux is always built, so it needs no line; a file two platforms share is on each.
+      platforms: |
+        windows: src/platform/*Win.cpp src/platform/*Qt.cpp src/platform/ActiveSpaceNone.cpp cmake/platform/windows.cmake resources/app/app.ico resources/app/app.rc.in tools/build.ps1 tools/setup-qt.ps1
+        macos: src/platform/*Mac.mm src/platform/ForegroundNone.cpp cmake/platform/macos.cmake cmake/Info.plist.in resources/app/app.icns tools/setup-qt.sh tools/sign-macos.sh tools/package-macos.sh tools/notarise-macos.sh
+      # Files every platform reads in its own way: changing them builds every platform. The
+      # src/platform headers are the API each platform's files implement.
       full-paths: >-
-        src/platform/ cmake/ CMakeLists.txt resources/app/ tools/build.ps1 tools/setup-qt.ps1
-        tools/setup-qt.sh tools/sign-macos.sh tools/package-macos.sh tools/notarise-macos.sh
-        tools/check-package.py
+        CMakeLists.txt src/CMakeLists.txt tests/CMakeLists.txt cmake/Install.cmake
+        cmake/Dependencies.cmake src/platform/*.h tools/check-package.py
 
   build:
     needs: changes
@@ -48,6 +62,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       full: ${{ needs.changes.outputs.full }}  # all three systems only when it matters
+      platforms: ${{ needs.changes.outputs.platforms }}  # and one system when its own code changed
     # Only the Google client, which the app builds in.
     secrets:
       IEC_GOOGLE_CLIENT_ID: ${{ secrets.IEC_GOOGLE_CLIENT_ID }}
@@ -57,7 +72,7 @@ jobs:
   changelog:
     needs: changes
     if: github.event_name == 'pull_request'
-    uses: RangelReale/personal-ai-rules/.github/workflows/changelog-check.yml@v0.3.1
+    uses: RangelReale/personal-ai-rules/.github/workflows/changelog-check.yml@v0.11.0
     with:
       kind: ${{ needs.changes.outputs.kind }}
 

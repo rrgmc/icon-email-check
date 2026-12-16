@@ -1,5 +1,5 @@
 # Downloads the prebuilt Qt that the app builds against, with aqtinstall.
-# Requires uv (https://docs.astral.sh/uv/). CI uses this; locally any Qt 6.8
+# Requires uv (https://docs.astral.sh/uv/). CI uses this; locally any Qt 6.10
 # or newer for MSVC 2022 works.
 #
 # Qt goes into the folder named by the environment variable IEC_QT_ROOT, or
@@ -9,7 +9,7 @@
 
 $ErrorActionPreference = 'Stop'
 
-$QtVersion = '6.8.3'
+$QtVersion = '6.10.3'
 $QtArch = 'win64_msvc2022_64'
 $QtArchDir = 'msvc2022_64'
 

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.25)
 
 # Lets CMAKE_MSVC_DEBUG_INFORMATION_FORMAT below take effect. It must come
 # before project().
@@ -11,7 +11,7 @@ if(POLICY CMP0177)
 endif()
 
 # The release workflow passes the tag's version, for example -DIEC_VERSION=1.2.0.
-set(IEC_VERSION "1.2.0" CACHE STRING "The app's version, as X.Y.Z")
+set(IEC_VERSION "1.3.0" CACHE STRING "The app's version, as X.Y.Z")
 if(NOT IEC_VERSION MATCHES "^[0-9]+\.[0-9]+\.[0-9]+$")
     message(FATAL_ERROR "IEC_VERSION is \"${IEC_VERSION}\", not X.Y.Z")
 endif()
@@ -26,7 +26,7 @@ if(APPLE)
     enable_language(OBJCXX)
 endif()
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -41,16 +41,8 @@ if(IEC_CCACHE)
     set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>")
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Network Svg Test)
+find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Widgets Network Svg Test)
 qt_standard_project_setup()
-
-# Qt 6.8's FindWrapOpenGL links the AGL framework, which Xcode 26 no longer
-# ships. Nothing here uses AGL, so drop it.
-if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
-    get_target_property(_gl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
-    list(FILTER _gl_libs EXCLUDE REGEX "AGL")
-    set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${_gl_libs}")
-endif()
 
 option(IEC_WERROR "Treat compiler warnings as errors" OFF)
 
@@ -78,32 +70,17 @@ else()
     message(STATUS "Google sign-in: no built-in client; settings section ${IEC_GOOGLE_CLIENT_SETTINGS}")
 endif()
 
-# macOS keeps a list of the apps that may read each keychain entry. An ad hoc
-# signature changes with every build, so macOS would ask again after each one.
-# A certificate gives each build the same identity.
-set(IEC_MACOS_SIGN_IDENTITY "$ENV{IEC_MACOS_SIGN_IDENTITY}" CACHE STRING
-    "macOS: the certificate that signs the app bundle. Empty uses IEC_MACOS_DEFAULT_SIGN_IDENTITY when the keychain has it")
-set(IEC_MACOS_DEFAULT_SIGN_IDENTITY "Apple Development: Rangel Reale (B6EDST9Q92)")
-set(IEC_MACOS_SIGN_IDENTITY_USED "${IEC_MACOS_SIGN_IDENTITY}")
-if(APPLE AND NOT IEC_MACOS_SIGN_IDENTITY_USED)
-    execute_process(COMMAND security find-identity -v -p codesigning
-        OUTPUT_VARIABLE _identities ERROR_QUIET)
-    string(FIND "${_identities}" "\"${IEC_MACOS_DEFAULT_SIGN_IDENTITY}\"" _found)
-    if(_found GREATER -1)
-        set(IEC_MACOS_SIGN_IDENTITY_USED "${IEC_MACOS_DEFAULT_SIGN_IDENTITY}")
-    endif()
-endif()
-if(APPLE)
-    if(IEC_MACOS_SIGN_IDENTITY_USED)
-        message(STATUS "Signing the app bundle with ${IEC_MACOS_SIGN_IDENTITY_USED}")
-    else()
-        message(STATUS "Signing the app bundle ad hoc")
-    endif()
-endif()
-
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(Dependencies)
-include(Deploy)
+# What only one system has: the app's icon and bundle, the bin folder, and
+# the install and package steps that differ.
+if(WIN32)
+    include(platform/windows)
+elseif(APPLE)
+    include(platform/macos)
+else()
+    include(platform/linux)
+endif()
 include(Install)
 
 function(iec_set_warnings target)

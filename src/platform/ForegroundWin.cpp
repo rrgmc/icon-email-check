@@ -1,8 +1,7 @@
 #include "platform/Foreground.h"
 
-#include <QtGlobal>
+// Windows only. macOS and Linux need nothing: ForegroundNone.cpp.
 
-#if defined(Q_OS_WIN)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -10,17 +9,12 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
-#endif
 
 namespace iec::platform {
 
 void allowForegroundFor(qint64 pid)
 {
-#if defined(Q_OS_WIN)
     AllowSetForegroundWindow(pid > 0 ? DWORD(pid) : ASFW_ANY);
-#else
-    Q_UNUSED(pid);
-#endif
 }
 
 } // namespace iec::platform

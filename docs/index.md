@@ -10,4 +10,4 @@ Icon Email Check is a tray app for macOS, Windows and Linux. It counts the unrea
 - [Privacy policy](privacy.html)
 - [Source code and documentation](https://github.com/rrgmc/icon-email-check)
 
-The app reads only what it needs to count unread email, keeps passwords and sign-in tokens in your computer's keychain, and sends nothing to anyone but Google or your mail server. The [privacy policy](privacy.html) says exactly what it reads.
+The app reads only what it needs to count unread email, keeps passwords and sign-in tokens in your computer's keychain, and sends nothing to anyone but Google, your mail server, and GitHub, where it checks for a new version. The [privacy policy](privacy.html) says exactly what it reads.

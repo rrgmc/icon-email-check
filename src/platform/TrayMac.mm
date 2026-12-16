@@ -231,7 +231,16 @@ void Tray::setState(State state, int count, const QList<QColor> &dots)
     d->item.button.title = count > 0 ? trayBadgeText(count).toNSString() : @"";
 }
 
-void Tray::setToolTip(const QString &toolTip) { d->item.button.toolTip = toolTip.toNSString(); }
+void Tray::setToolTip(const QString &toolTip)
+{
+    // Each check sets the tooltip. Setting it again, even to the same text,
+    // makes AppKit register it again, and AppKit then sometimes shows it where
+    // the pointer is, over other apps, and leaves it there.
+    NSString *text = toolTip.toNSString();
+    if ([d->item.button.toolTip isEqualToString:text])
+        return;
+    d->item.button.toolTip = text;
+}
 
 void Tray::showMessage(const QString &title, const QString &text)
 {

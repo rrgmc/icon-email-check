@@ -4,7 +4,7 @@ title: Privacy policy
 
 # Icon Email Check privacy policy
 
-Last updated: 10 November 2026
+Last updated: 8 December 2026
 
 Icon Email Check is a desktop app for macOS, Windows and Linux. It shows how many unread email messages your accounts have. This policy says what the app reads, where it keeps it, and who receives it.
 
@@ -30,7 +30,8 @@ Icon Email Check is a desktop app for macOS, Windows and Linux. It shows how man
 The app connects only to:
 
 - Google, for Gmail accounts: `accounts.google.com` and `oauth2.googleapis.com` to sign in, and `gmail.googleapis.com` to read the counts and headers;
-- the IMAP servers you set, for IMAP accounts.
+- the IMAP servers you set, for IMAP accounts;
+- GitHub, at most once a day, to check for a new version of the app: `github.com` and the server it sends downloads from. The request names the app and its version, and nothing about you or your accounts. To turn it off, clear **Check for a new version once a day** in the settings.
 
 The app has no servers of its own. It sends no information to the developer or to anyone else. It has no analytics, no advertising, and no crash reporting. No information is sold or shared.
 

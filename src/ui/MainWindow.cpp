@@ -134,10 +134,13 @@ void MainWindow::buildUi()
     m_startHidden->setChecked(m_settings->startHidden());
     m_notifications = new QCheckBox(tr("Show a notification when new email arrives"));
     m_notifications->setChecked(m_settings->notifications());
+    m_checkForUpdates = new QCheckBox(tr("Check for a new version once a day"));
+    m_checkForUpdates->setChecked(m_settings->checkForUpdates());
     generalLayout->addWidget(m_startAtSignIn);
     generalLayout->addWidget(m_signInApproval);
     generalLayout->addWidget(m_startHidden);
     generalLayout->addWidget(m_notifications);
+    generalLayout->addWidget(m_checkForUpdates);
     layout->addWidget(general);
     if (platform::loginitem::isSupported()) {
         updateStartAtSignIn();
@@ -148,6 +151,7 @@ void MainWindow::buildUi()
     }
     connect(m_startHidden, &QCheckBox::toggled, this, [this](bool on) { m_settings->setStartHidden(on); });
     connect(m_notifications, &QCheckBox::toggled, this, [this](bool on) { m_settings->setNotifications(on); });
+    connect(m_checkForUpdates, &QCheckBox::toggled, this, [this](bool on) { m_settings->setCheckForUpdates(on); });
 
     if (Settings::googleClientSettings)
         buildGoogleSettings(layout);
@@ -164,6 +168,9 @@ void MainWindow::buildUi()
     QAction *quit = file->addAction(tr("&Quit"), QKeySequence::Quit, qApp, &QApplication::quit);
     quit->setMenuRole(QAction::QuitRole);
     QMenu *help = menuBar()->addMenu(tr("&Help"));
+    // On macOS, in the app menu after About.
+    QAction *updates = help->addAction(tr("Check for &Updates…"), this, &MainWindow::checkForUpdatesRequested);
+    updates->setMenuRole(QAction::ApplicationSpecificRole);
     QAction *about = help->addAction(tr("&About"), this, &MainWindow::showAbout);
     about->setMenuRole(QAction::AboutRole);
 }

@@ -1,58 +1,28 @@
 #include "platform/LoginItem.h"
 
-// macOS has its own implementation in LoginItemMac.mm.
-#if !defined(Q_OS_MACOS)
+// Linux: an XDG autostart file. macOS has its own in LoginItemMac.mm, Windows in LoginItemWin.cpp.
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
-#include <QSettings>
 #include <QStandardPaths>
 
 namespace iec::platform::loginitem {
 
 namespace {
 
-#if defined(Q_OS_WIN)
-const QString runKey = QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-const QString valueName = QStringLiteral("IconEmailCheck");
-#else
 // The XDG autostart file. See the Desktop Application Autostart Specification.
 QString autostartFile()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
         + QStringLiteral("/autostart/icon-email-check.desktop");
 }
-#endif
 
 } // namespace
 
 bool isSupported() { return true; }
-
-#if defined(Q_OS_WIN)
-
-bool isEnabled() { return QSettings(runKey, QSettings::NativeFormat).contains(valueName); }
-
-bool setEnabled(bool enabled, QString *error)
-{
-    QSettings run(runKey, QSettings::NativeFormat);
-    if (enabled) {
-        const QString exe = QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
-        run.setValue(valueName, QStringLiteral("\"%1\" --hidden").arg(exe));
-    } else {
-        run.remove(valueName);
-    }
-    run.sync();
-    if (run.status() != QSettings::NoError) {
-        *error = QCoreApplication::translate("LoginItem", "The registry could not be written.");
-        return false;
-    }
-    return true;
-}
-
-#else
 
 bool isEnabled() { return QFileInfo::exists(autostartFile()); }
 
@@ -86,8 +56,6 @@ bool setEnabled(bool enabled, QString *error)
     return false;
 }
 
-#endif
-
 bool needsApproval() { return false; }
 
 void openSystemSettings() {}
@@ -95,5 +63,3 @@ void openSystemSettings() {}
 void whenLaunched(std::function<void(bool)> callback) { callback(false); }
 
 } // namespace iec::platform::loginitem
-
-#endif

@@ -2,14 +2,16 @@
 
 This file is for people who build, change or release Icon Email Check. [README.md](README.md) describes the app for its users.
 
-The app is written in Qt 6 (C++17, Qt Widgets) and built with CMake.
+The app is written in Qt 6 (C++20, Qt Widgets) and built with CMake.
 
 ## Building
 
-You need CMake 3.21 or newer, Ninja, and Qt 6.8 or newer with Qt Network and Qt Svg. The first configure downloads [qtkeychain](https://github.com/frankosterfeld/qtkeychain) 0.15.0, so it needs the network.
+You need CMake 3.25 or newer, Ninja, and Qt 6.10 or newer with Qt Network and Qt Svg. The first configure downloads [qtkeychain](https://github.com/frankosterfeld/qtkeychain) 0.15.0 and the update-check module of [personal-ai-shared](https://github.com/RangelReale/personal-ai-shared) v0.2.0, so it needs the network. To use a local checkout of personal-ai-shared, add `-DFETCHCONTENT_SOURCE_DIR_PERSONAL_AI_SHARED=<its folder>`.
+
+To try the new version notice, set `IEC_UPDATE_URL` to the URL or path of an `update.json`, and choose **Check for Updates…**.
 
 ```sh
-cmake --preset dev -DCMAKE_PREFIX_PATH=<path to Qt, such as ~/Qt/6.8.3/macos>
+cmake --preset dev -DCMAKE_PREFIX_PATH=<path to Qt, such as ~/Qt/6.10.3/macos>
 cmake --build --preset dev
 ctest --preset dev
 ```
@@ -60,11 +62,11 @@ A desktop app's client secret is not a secret: Google expects it to ship inside 
 
 ## Continuous integration and releases
 
-`.github/workflows/ci.yml` builds, tests and packages with `.github/workflows/build.yml`, and runs only what a change needs (the shared `changes` workflow of [personal-ai-rules](https://github.com/RangelReale/personal-ai-rules) decides). Documentation, `docs/` and `tools/make-icons.sh` build nothing. A pull request builds on Linux only, unless it changes the platform code, packaging or the scripts of the other systems (the `full-paths` in `ci.yml`), or a workflow; pushes to `master` build on Windows, macOS and Linux. `master` requires one check, **CI result**, which passes when every job that ran passed. Each run keeps its packages as artifacts for a week. They are not signed with a Developer ID, so on macOS the app opens only after **Open Anyway** in **System Settings > Privacy & Security**.
+`.github/workflows/ci.yml` builds, tests and packages with `.github/workflows/build.yml`, and runs only what a change needs (the shared `changes` workflow of [personal-ai-rules](https://github.com/RangelReale/personal-ai-rules) decides). Documentation, `docs/` and `tools/make-icons.sh` build nothing. A pull request builds on Linux only. It also builds on Windows or macOS when it changes files that only that system uses (the `platforms` in `ci.yml`). It builds on all three when it changes shared platform code or packaging (the `full-paths`), or a workflow, or has the label `ci:full`. Pushes to `master` build on Windows, macOS and Linux. `master` requires one check, **CI result**, which passes when every job that ran passed. Each run keeps its packages as artifacts for a week. They are not signed with a Developer ID, so on macOS the app opens only after **Open Anyway** in **System Settings > Privacy & Security**.
 
 Every pull request that changes what people who use the app notice adds a fragment to [changelog.d/](changelog.d/README.md); others get the label `no-changelog`. Never edit `CHANGELOG.md` by hand: a release merges the fragments into it.
 
-A release first merges the version change through a pull request: `IEC_VERSION` in `CMakeLists.txt` and the fragments merged into `CHANGELOG.md`. Then pushing a tag `vX.Y.Z` from `master` publishes a release with the three packages and a `SHA256SUMS.txt`, and `vX.Y.Z-rc.N` a prerelease. The tag must be on `master`, and it gives the version. The release notes are the version's section of [CHANGELOG.md](CHANGELOG.md), or GitHub's list of changes when it has none (as for a prerelease).
+A release first merges the version change through a pull request: `IEC_VERSION` in `CMakeLists.txt` and the fragments merged into `CHANGELOG.md`. Then pushing a tag `vX.Y.Z` from `master` runs CI on all three systems and publishes a release with the three packages and a `SHA256SUMS.txt`, and `vX.Y.Z-rc.N` a prerelease. The tag must be on `master`, and it gives the version. The release notes are the version's section of [CHANGELOG.md](CHANGELOG.md), or GitHub's list of changes when it has none (as for a prerelease).
 
 ```sh
 git tag v0.1.0

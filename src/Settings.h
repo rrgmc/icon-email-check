@@ -26,6 +26,10 @@ public:
     bool notifications() const;
     void setNotifications(bool on);
 
+    // Check once a day whether a newer version is released. On by default.
+    bool checkForUpdates() const;
+    void setCheckForUpdates(bool on);
+
     // Whether the settings window lets the user set their own Google OAuth
     // client: the CMake option IEC_GOOGLE_CLIENT_SETTINGS.
     static constexpr bool googleClientSettings = IEC_GOOGLE_CLIENT_SETTINGS;
