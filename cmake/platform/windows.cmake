@@ -115,17 +115,29 @@ FunctionEnd
 ]=])
     string(REPLACE "@ICO@" "${_iec_ico}" _iec_nsis_code "${_iec_nsis_code}")
     string(REPLACE "@EXE@" "${target}" CPACK_NSIS_INSTALLER_MUI_ICON_CODE "${_iec_nsis_code}")
+    # A running app holds its .exe open, and the setup could not replace it, so
+    # the setup and the uninstaller end it first. The old version's uninstaller,
+    # which the setup runs, may not, so the setup does it again before the files.
+    # The app keeps nothing unsaved, so taskkill /F loses nothing. nsExec leaves
+    # taskkill's exit code on the stack, which $0 takes.
+    set(_iec_end_running [=[
+  Push $0
+  nsExec::Exec 'taskkill /F /IM @EXE@.exe'
+  Pop $0
+  Pop $0
+]=])
+    string(REPLACE "@EXE@" "${target}" _iec_end_running "${_iec_end_running}")
     # The Run value may point at an old folder, so it goes before the files.
     # The finish page writes it again; a silent install has no finish page, so
     # it writes the value here.
-    set(CPACK_NSIS_EXTRA_PREINSTALL_COMMANDS [=[
+    string(CONCAT CPACK_NSIS_EXTRA_PREINSTALL_COMMANDS "${_iec_end_running}" [=[
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "IconEmailCheck"
   ${If} ${Silent}
   ${AndIf} $IecStartAtSignIn == 1
     Call IecAutostart
   ${EndIf}
 ]=])
-    set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS [=[
+    string(CONCAT CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "${_iec_end_running}" [=[
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "IconEmailCheck"
 ]=])
     # CPack's NSIS template has no hook in .onInit or on the finish page, so
