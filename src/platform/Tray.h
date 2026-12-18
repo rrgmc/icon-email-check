@@ -49,6 +49,7 @@ public:
     // dots: the colours of the accounts with unread mail, in order. The icon
     // shows the first maxAccountDots of them.
     void setState(State state, int count, const QList<QColor> &dots = {});
+    // Does nothing on macOS, where the menu shows the same counts.
     void setToolTip(const QString &toolTip);
 
     // Shows a message from the icon, a notification on Windows and Linux.
