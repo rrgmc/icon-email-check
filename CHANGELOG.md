@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A r
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-18
+
+### Fixed
+
+- On macOS, the menu bar icon no longer shows a tooltip. The tooltip could stay on screen, away from the icon, over other apps. The menu shows the same unread counts.
+
 ## [1.4.0] - 2026-12-16
 
 ### Fixed

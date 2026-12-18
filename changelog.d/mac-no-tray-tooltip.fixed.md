@@ -1,1 +1,0 @@
-- On macOS, the menu bar icon no longer shows a tooltip. The tooltip could stay on screen, away from the icon, over other apps. The menu shows the same unread counts.
