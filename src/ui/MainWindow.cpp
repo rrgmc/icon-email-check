@@ -13,6 +13,7 @@
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QDesktopServices>
+#include <QGuiApplication>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -27,6 +28,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <utility>
 
 namespace iec {
 
@@ -206,8 +208,14 @@ void MainWindow::buildGoogleSettings(QVBoxLayout *layout)
 void MainWindow::setTray(platform::Tray *tray)
 {
     m_tray = tray;
+    setTrayPresent(tray != nullptr);
+}
+
+void MainWindow::setTrayPresent(bool present)
+{
+    m_trayPresent = present;
     // With a tray, the app keeps running with no window open.
-    QApplication::setQuitOnLastWindowClosed(tray == nullptr);
+    QApplication::setQuitOnLastWindowClosed(!present);
 }
 
 void MainWindow::refresh()
@@ -384,6 +392,8 @@ void MainWindow::showAndRaise()
         m_tray->setDockIconVisible(true);
     if (platform::loginitem::isSupported())
         updateStartAtSignIn();
+    if (const std::optional<Place> place = std::exchange(m_trayPlace, std::nullopt); place && !isVisible())
+        returnToPlace(*place);
     setWindowState(windowState() & ~Qt::WindowMinimized);
     show();
     raise();
@@ -397,12 +407,35 @@ void MainWindow::showAndRaise()
 void MainWindow::hideToTray()
 {
     saveState();
-    if (!m_tray) {
+    if (!m_trayPresent) {
         showMinimized();
         return;
     }
+    // The main window is the only one hidden: a modal dialog keeps it from
+    // closing, and the app has no other window.
+    if (isVisible())
+        m_trayPlace = Place{normalGeometry(), windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)};
     hide();
-    m_tray->setDockIconVisible(false);
+    if (m_tray)
+        m_tray->setDockIconVisible(false);
+}
+
+// Puts the window, hidden to the tray, back where it was hidden. A monitor
+// switched off or taken by a KVM switch leaves the system. Windows then lays
+// the remaining screens out again and moves a window that overlaps none of
+// them, hidden or shown, onto them. When the monitor returns it moves back the
+// shown windows but not the hidden ones, so without this the window would come
+// back on another monitor. Qt follows the system's moves of a hidden window,
+// so setGeometry() is a real move. Not restoreGeometry(): it finds the screen
+// by its index in QGuiApplication::screens(), which changes when a monitor
+// leaves and returns.
+void MainWindow::returnToPlace(const Place &place)
+{
+    if (!place.normalGeometry.isValid() || !QGuiApplication::screenAt(place.normalGeometry.center()))
+        return;
+    // Setting the geometry ends the maximised state, so it is set again.
+    setGeometry(place.normalGeometry);
+    setWindowState((windowState() & ~(Qt::WindowMaximized | Qt::WindowFullScreen)) | place.state);
 }
 
 void MainWindow::saveState()
@@ -423,7 +456,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    if (m_tray && !m_quitting) {
+    if (m_trayPresent && !m_quitting) {
         event->ignore();
         hideToTray();
         return;

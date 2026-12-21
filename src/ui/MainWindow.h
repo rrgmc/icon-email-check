@@ -1,6 +1,9 @@
 #pragma once
 
 #include <QMainWindow>
+#include <QRect>
+
+#include <optional>
 
 class QCheckBox;
 class QLabel;
@@ -32,8 +35,15 @@ public:
 
     // The tray, once it exists. With a tray, closing hides the window.
     void setTray(platform::Tray *tray);
+    // Whether the app keeps running in the tray when the window closes, so
+    // closing hides the window. setTray() sets it; tests set it without a
+    // tray icon.
+    void setTrayPresent(bool present);
 
+    // Shows the window, on the current desktop, in front. A window hidden to
+    // the tray comes back where it was hidden.
     void showAndRaise();
+    // Hides the window to the tray, or minimises it without a tray.
     void hideToTray();
 
     void addAccount();
@@ -68,11 +78,22 @@ private:
     void setStartAtSignIn(bool on);
     void saveGoogleClient();
 
+    // Where the window was when it was hidden to the tray.
+    struct Place
+    {
+        QRect normalGeometry;
+        Qt::WindowStates state;
+    };
+    void returnToPlace(const Place &place);
+
     Settings *m_settings;
     SecretStore *m_secrets;
     MailMonitor *m_monitor;
     platform::Tray *m_tray = nullptr;
+    bool m_trayPresent = false;
     bool m_quitting = false;
+    // Kept by hideToTray(), used by the next showAndRaise().
+    std::optional<Place> m_trayPlace;
 
     QTreeWidget *m_list = nullptr;
     QPushButton *m_add = nullptr;
