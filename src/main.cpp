@@ -36,7 +36,8 @@ int main(int argc, char *argv[])
     parser.addOption(hiddenOption);
     parser.process(app);
 
-    // On Windows a dialog opens on the virtual desktop of its window.
+    // On Windows a dialog opens on the virtual desktop and the monitor of its
+    // window.
     iec::platform::installDialogPlacement();
 
     // A second start shows the running instance's window and exits.

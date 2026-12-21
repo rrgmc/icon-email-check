@@ -1,12 +1,17 @@
 #include "platform/CurrentDesktop.h"
 
+#include "ui/DialogPlace.h"
+
 #include <QApplication>
 #include <QDialog>
 #include <QEvent>
 #include <QGuiApplication>
 #include <QPointer>
+#include <QScreen>
 #include <QTimer>
+#include <QVariant>
 #include <QWidget>
+#include <QWindow>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -129,6 +134,40 @@ void moveTo(IVirtualDesktopManager *manager, QWidget *window, HWND hwnd, const G
     }
 }
 
+// Marks a dialog this filter placed, until it hides.
+constexpr char placedProperty[] = "iec_placedOnWindowScreen";
+
+// Qt centres a dialog on its window, then keeps it inside the screen it has on
+// record for that window. The record goes stale: a window made while Windows
+// reported fewer screens, as at sign-in before a monitor wakes, keeps the
+// wrong one, and the dialog opens on another monitor. Placed on the Show
+// event, before Qt's own placement and before the native window appears, so
+// the move is never seen.
+void placeOnWindowScreen(QDialog *dialog)
+{
+    // A dialog that placed itself is left where it is.
+    if (dialog->testAttribute(Qt::WA_Moved))
+        return;
+    const QWidget *owner = dialog->parentWidget()->window();
+    if (!owner->isVisible() || owner->isMinimized())
+        return;
+    // When Qt's record is right, its own placement is right too.
+    QScreen *screen = QGuiApplication::screenAt(owner->frameGeometry().center());
+    if (!screen || screen == owner->screen())
+        return;
+    const QRect window = owner->frameGeometry();
+    const QRect inner = owner->geometry();
+    // The dialog has no frame before its first show; its window's frame is the
+    // closest guess.
+    const QMargins frame(inner.left() - window.left(), inner.top() - window.top(), window.right() - inner.right(),
+                         window.bottom() - inner.bottom());
+    if (QWindow *handle = dialog->windowHandle())
+        handle->setScreen(screen);
+    // move() sets WA_Moved, so QDialog::showEvent leaves the place alone.
+    dialog->move(centredOnWindow(window, dialog->size(), frame, screen->availableGeometry()));
+    dialog->setProperty(placedProperty, true);
+}
+
 // Puts a dialog on its window's virtual desktop once it is visible: Windows
 // assigns a window to a desktop only then, after the Show event.
 void keepOnOwnerDesktop(QDialog *dialog)
@@ -158,8 +197,15 @@ protected:
         auto *dialog = qobject_cast<QDialog *>(watched);
         if (!dialog || !dialog->isWindow() || !dialog->parentWidget())
             return false;
-        if (event->type() == QEvent::Show && !event->spontaneous())
+        if (event->type() == QEvent::Show && !event->spontaneous()) {
+            placeOnWindowScreen(dialog);
             keepOnOwnerDesktop(dialog);
+        } else if (event->type() == QEvent::Hide && dialog->property(placedProperty).toBool()) {
+            // As Qt does after its own placement, so the next show places the
+            // dialog again.
+            dialog->setAttribute(Qt::WA_Moved, false);
+            dialog->setProperty(placedProperty, QVariant());
+        }
         return false;
     }
 };

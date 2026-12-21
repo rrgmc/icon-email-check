@@ -16,7 +16,8 @@ namespace iec::platform {
 void moveToCurrentDesktop(QWidget *window);
 
 // Once, after the QApplication exists. On Windows each dialog opens on the
-// virtual desktop of the window that owns it. Elsewhere it does nothing.
+// virtual desktop and on the monitor of the window that owns it, centred on
+// it (DialogPlace.h). Elsewhere it does nothing.
 void installDialogPlacement();
 
 } // namespace iec::platform

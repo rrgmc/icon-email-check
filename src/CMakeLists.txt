@@ -23,6 +23,7 @@ qt_add_library(iec_core STATIC
     platform/Tray.h
     platform/TrayBadge.cpp platform/TrayBadge.h
     ui/AccountDialog.cpp ui/AccountDialog.h
+    ui/DialogPlace.cpp ui/DialogPlace.h
     ui/MainWindow.cpp ui/MainWindow.h
     ui/UpdateNotifier.cpp ui/UpdateNotifier.h
 )
