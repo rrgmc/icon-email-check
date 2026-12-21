@@ -181,7 +181,8 @@ Tray::Tray(const QString &toolTip, QMenu *menu, QObject *parent)
 
     d->item = [NSStatusBar.systemStatusBar statusItemWithLength:NSSquareStatusItemLength];
     d->item.button.image = d->noMail;
-    d->item.button.toolTip = toolTip.toNSString();
+    // No tooltip: see setToolTip.
+    Q_UNUSED(toolTip);
     // Any click opens the menu, as with other menu bar items.
     d->item.menu = d->menu;
 
@@ -233,13 +234,11 @@ void Tray::setState(State state, int count, const QList<QColor> &dots)
 
 void Tray::setToolTip(const QString &toolTip)
 {
-    // Each check sets the tooltip. Setting it again, even to the same text,
-    // makes AppKit register it again, and AppKit then sometimes shows it where
-    // the pointer is, over other apps, and leaves it there.
-    NSString *text = toolTip.toNSString();
-    if ([d->item.button.toolTip isEqualToString:text])
-        return;
-    d->item.button.toolTip = text;
+    // The menu bar item has no tooltip: the menu lists the same counts. AppKit
+    // registers the tooltip again each time its text, or the item's width,
+    // changes, and then sometimes shows it away from the item, over other
+    // apps, and leaves it there.
+    Q_UNUSED(toolTip);
 }
 
 void Tray::showMessage(const QString &title, const QString &text)
