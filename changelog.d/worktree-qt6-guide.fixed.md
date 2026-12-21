@@ -1,1 +1,2 @@
 - The Accounts and Settings window, started hidden at sign-in, opens where it was left even when a monitor woke after the app started.
+- On Windows, the Accounts and Settings window and its dialogs come to the virtual desktop you are on, instead of staying on the one where the window was last shown.
