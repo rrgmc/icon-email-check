@@ -1,0 +1,1 @@
+- The Accounts and Settings window, started hidden at sign-in, opens where it was left even when a monitor woke after the app started.
