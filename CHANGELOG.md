@@ -4,6 +4,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A r
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-21
+
+### Fixed
+
+- The Accounts and Settings window, started hidden at sign-in, opens where it was left even when a monitor woke after the app started.
+- On Windows, the Accounts and Settings window and its dialogs come to the virtual desktop you are on, instead of staying on the one where the window was last shown.
+- On Windows, a dialog opens on the monitor of the Accounts and Settings window, even when a monitor came on after the app started.
+- The Accounts and Settings window, hidden to the tray, comes back on its own monitor after that monitor was switched off or taken by a KVM switch, instead of on another one.
+
 ## [1.4.1] - 2026-12-18
 
 ### Fixed

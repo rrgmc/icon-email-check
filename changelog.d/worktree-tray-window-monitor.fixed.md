@@ -1,1 +1,0 @@
-- The Accounts and Settings window, hidden to the tray, comes back on its own monitor after that monitor was switched off or taken by a KVM switch, instead of on another one.
