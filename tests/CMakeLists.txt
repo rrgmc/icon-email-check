@@ -1,5 +1,5 @@
 # Unit tests of the parts that need no network or desktop: the IMAP and MIME
-# parsers, the Gmail API answers, the account settings and the tray badge.
+# parsers, the Gmail API answers, the account settings, the tray badge and the main window.
 function(iec_add_test name)
     qt_add_executable(${name} ${name}.cpp)
     target_link_libraries(${name} PRIVATE iec_core Qt6::Test)
@@ -26,3 +26,4 @@ iec_add_test(tst_traybadge)
 iec_add_test(tst_imap_checker)
 iec_add_test(tst_account_dialog)
 iec_add_test(tst_update_notifier)
+iec_add_test(tst_main_window)
