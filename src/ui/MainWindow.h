@@ -91,6 +91,8 @@ private:
     MailMonitor *m_monitor;
     platform::Tray *m_tray = nullptr;
     bool m_trayPresent = false;
+    // The saved place was restored, on the first show.
+    bool m_placeRestored = false;
     bool m_quitting = false;
     // Kept by hideToTray(), used by the next showAndRaise().
     std::optional<Place> m_trayPlace;

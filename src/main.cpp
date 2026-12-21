@@ -3,6 +3,7 @@
 #include "SingleInstance.h"
 #include "accounts/SecretStore.h"
 #include "mail/MailMonitor.h"
+#include "platform/CurrentDesktop.h"
 #include "platform/LoginItem.h"
 #include "ui/MainWindow.h"
 #include "ui/UpdateNotifier.h"
@@ -34,6 +35,10 @@ int main(int argc, char *argv[])
         QStringLiteral("Start in the tray without the window, as at sign-in. Starting the app again shows it."));
     parser.addOption(hiddenOption);
     parser.process(app);
+
+    // On Windows a dialog opens on the virtual desktop and the monitor of its
+    // window.
+    iec::platform::installDialogPlacement();
 
     // A second start shows the running instance's window and exits.
     iec::SingleInstance instance;

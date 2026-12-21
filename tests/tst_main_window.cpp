@@ -89,6 +89,24 @@ private slots:
         QCOMPARE(window.normalGeometry(), normal);
     }
 
+    // The saved place is restored when the window first shows, not when it
+    // is made: started hidden at sign-in, a monitor may still be missing.
+    void restoresItsPlaceOnTheFirstShow()
+    {
+        m_window->showAndRaise();
+        QVERIFY(QTest::qWaitForWindowExposed(m_window.get()));
+        const QRect screen = m_window->screen()->availableGeometry();
+        m_window->setGeometry(QRect(screen.topLeft() + QPoint(60, 50), m_window->size()));
+        const QRect saved = m_window->geometry();
+        m_window->saveState();
+
+        m_window = std::make_unique<MainWindow>(&m_settings, &m_secrets, m_monitor.get());
+        QVERIFY(m_window->geometry() != saved);
+        m_window->showAndRaise();
+        QVERIFY(QTest::qWaitForWindowExposed(m_window.get()));
+        QCOMPARE(m_window->geometry(), saved);
+    }
+
 private:
     QTemporaryDir m_settingsDir;
     Settings m_settings;

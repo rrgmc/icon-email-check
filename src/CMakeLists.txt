@@ -16,12 +16,14 @@ qt_add_library(iec_core STATIC
     mail/MimeHeaders.cpp mail/MimeHeaders.h
     mail/Network.cpp mail/Network.h
     platform/ActiveSpace.h
+    platform/CurrentDesktop.h
     platform/Foreground.h
     platform/LoginItem.h
     platform/Notifier.h
     platform/Tray.h
     platform/TrayBadge.cpp platform/TrayBadge.h
     ui/AccountDialog.cpp ui/AccountDialog.h
+    ui/DialogPlace.cpp ui/DialogPlace.h
     ui/MainWindow.cpp ui/MainWindow.h
     ui/UpdateNotifier.cpp ui/UpdateNotifier.h
 )
@@ -39,19 +41,21 @@ iec_set_warnings(iec_core)
 # header. macOS code is Objective-C++, built with ARC.
 if(WIN32)
     target_sources(iec_core PRIVATE
-        platform/ActiveSpaceNone.cpp platform/ForegroundWin.cpp platform/LoginItemWin.cpp
-        platform/NotifierQt.cpp platform/TrayQt.cpp)
+        platform/ActiveSpaceNone.cpp platform/CurrentDesktopWin.cpp platform/ForegroundWin.cpp
+        platform/LoginItemWin.cpp platform/NotifierQt.cpp platform/TrayQt.cpp)
+    # Virtual desktops (COM) and the cloaked state of windows.
+    target_link_libraries(iec_core PRIVATE Ole32 Dwmapi)
 elseif(APPLE)
     set(mac_sources
         platform/ActiveSpaceMac.mm platform/LoginItemMac.mm platform/NotifierMac.mm platform/TrayMac.mm)
-    target_sources(iec_core PRIVATE ${mac_sources} platform/ForegroundNone.cpp)
+    target_sources(iec_core PRIVATE ${mac_sources} platform/CurrentDesktopNone.cpp platform/ForegroundNone.cpp)
     set_source_files_properties(${mac_sources} PROPERTIES COMPILE_OPTIONS -fobjc-arc)
     target_link_libraries(iec_core PRIVATE
         "-framework AppKit" "-framework ServiceManagement" "-framework UserNotifications")
 else()
     target_sources(iec_core PRIVATE
-        platform/ActiveSpaceNone.cpp platform/ForegroundNone.cpp platform/LoginItemLinux.cpp
-        platform/NotifierQt.cpp platform/TrayQt.cpp)
+        platform/ActiveSpaceNone.cpp platform/CurrentDesktopNone.cpp platform/ForegroundNone.cpp
+        platform/LoginItemLinux.cpp platform/NotifierQt.cpp platform/TrayQt.cpp)
 endif()
 
 qt_add_resources(iec_core icons

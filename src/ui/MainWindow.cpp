@@ -4,6 +4,7 @@
 #include "accounts/SecretStore.h"
 #include "mail/MailMonitor.h"
 #include "platform/ActiveSpace.h"
+#include "platform/CurrentDesktop.h"
 #include "platform/LoginItem.h"
 #include "platform/Tray.h"
 #include "ui/AccountDialog.h"
@@ -66,8 +67,6 @@ MainWindow::MainWindow(Settings *settings, SecretStore *secrets, MailMonitor *mo
     connect(m_monitor, &MailMonitor::changed, this, &MainWindow::refresh);
     qApp->installEventFilter(this);
     refresh();
-    if (!restoreGeometry(m_settings->windowGeometry()))
-        resize(720, 520);
 }
 
 MainWindow::~MainWindow() = default;
@@ -392,13 +391,25 @@ void MainWindow::showAndRaise()
         m_tray->setDockIconVisible(true);
     if (platform::loginitem::isSupported())
         updateStartAtSignIn();
+    // The saved place is restored on the first show, not when the window is
+    // made: started hidden at sign-in, a monitor may not have woken yet, and
+    // restoreGeometry() would move the window off it.
+    if (!m_placeRestored) {
+        m_placeRestored = true;
+        if (!restoreGeometry(m_settings->windowGeometry()))
+            resize(720, 520);
+    }
     if (const std::optional<Place> place = std::exchange(m_trayPlace, std::nullopt); place && !isVisible())
         returnToPlace(*place);
     setWindowState(windowState() & ~Qt::WindowMinimized);
     show();
     raise();
+    // On Windows the window, and a dialog open over it, come to the current
+    // virtual desktop.
+    platform::moveToCurrentDesktop(this);
     activateWindow();
     if (QWidget *modal = QApplication::activeModalWidget()) {
+        platform::moveToCurrentDesktop(modal);
         modal->raise();
         modal->activateWindow();
     }
