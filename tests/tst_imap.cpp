@@ -64,6 +64,9 @@ private Q_SLOTS:
     {
         QCOMPARE(quote(QStringLiteral("plain")), QByteArray("\"plain\""));
         QCOMPARE(quote(QStringLiteral("a\"b\\c")), QByteArray("\"a\\\"b\\\\c\""));
+        // A line break, such as one pasted after a password, would end the command.
+        QCOMPARE(quote(QStringLiteral("pass\r\n")), QByteArray("\"pass\""));
+        QCOMPARE(quote(QStringLiteral("pa\nss")), QByteArray("\"pass\""));
     }
 };
 

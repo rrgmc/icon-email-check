@@ -34,6 +34,8 @@ private:
 };
 
 // A string as an IMAP quoted string: in double quotes, with \ and " escaped.
+// Line breaks are left out: a quoted string cannot hold them, and one pasted
+// with a password would end the command early.
 QByteArray quote(const QString &text);
 
 // The numbers of a "* SEARCH 1 2 3" response, in the order given.
