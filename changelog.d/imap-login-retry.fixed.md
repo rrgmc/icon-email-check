@@ -1,0 +1,1 @@
+- An IMAP account no longer pauses when the server answers the login with a command error, as Gmail sometimes does. The app tries again at the next check.
