@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A r
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-23
+
+### Fixed
+
+- An IMAP account no longer pauses when the server answers the login with a command error, as Gmail sometimes does. The app tries again at the next check.
+- An IMAP password pasted with a line break no longer makes the login fail with an error such as "Failed to parse your command".
+
 ## [1.5.0] - 2026-12-21
 
 ### Fixed
