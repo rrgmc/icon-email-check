@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A r
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-23
+
+### Fixed
+
+- On a Retina or other high-density screen, the tray icon shows a dot for each account with unread mail again. The dots were drawn too large and too far right, so only the first one was visible.
+- On Windows and Linux with display scaling, the tray icon's red count badge is drawn at its proper size and place.
+
 ## [1.5.1] - 2026-12-23
 
 ### Fixed
