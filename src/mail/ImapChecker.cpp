@@ -114,7 +114,9 @@ void ImapChecker::handle(const imap::Response &response)
         return;
     const QString reason = QString::fromUtf8(response.text.mid(tag.size() + 1 + status.size())).trimmed();
     if (status != "OK") {
-        if (m_step == Step::Login)
+        // Only NO refuses the password. BAD means that the server could not
+        // read the command, which can pass, so the account is checked again.
+        if (m_step == Step::Login && status == "NO")
             fail(tr("The server refused the user name or password: %1").arg(reason), true);
         else if (m_step == Step::Examine)
             fail(tr("The folder \"%1\" could not be opened: %2").arg(m_account.folder, reason));
