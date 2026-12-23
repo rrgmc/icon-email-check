@@ -13,7 +13,8 @@ namespace {
 class FakeImapServer : public QObject
 {
 public:
-    bool loginOk = true;
+    // The answer to LOGIN, after its tag.
+    QByteArray loginAnswer = "OK logged in";
     QList<QByteArray> received;
 
     FakeImapServer()
@@ -39,7 +40,7 @@ private:
         const QByteArray tag = words.value(0);
         const QByteArray verb = words.value(1).toUpper();
         if (verb == "LOGIN") {
-            socket->write(loginOk ? tag + " OK logged in\r\n" : tag + " NO [AUTHENTICATIONFAILED] wrong\r\n");
+            socket->write(tag + ' ' + loginAnswer + "\r\n");
         } else if (verb == "EXAMINE") {
             socket->write("* 3 EXISTS\r\n* OK [UIDVALIDITY 7] ok\r\n" + tag + " OK [READ-ONLY] done\r\n");
         } else if (verb == "UID" && words.value(2).toUpper() == "SEARCH") {
@@ -116,11 +117,22 @@ private Q_SLOTS:
     void reportsARefusedLogin()
     {
         FakeImapServer server;
-        server.loginOk = false;
+        server.loginAnswer = "NO [AUTHENTICATIONFAILED] wrong";
         const CheckResult result = run(accountFor(server.port()), QStringLiteral("wrong"));
         QVERIFY(!result.ok);
         QVERIFY(result.authFailed);
         QVERIFY(!result.error.isEmpty());
+    }
+
+    // BAD says nothing about the password, so the account must not pause.
+    void aCommandErrorAtLoginIsNotARefusedPassword()
+    {
+        FakeImapServer server;
+        server.loginAnswer = "BAD Failed to parse your command x1";
+        const CheckResult result = run(accountFor(server.port()), QStringLiteral("right"));
+        QVERIFY(!result.ok);
+        QVERIFY(!result.authFailed);
+        QVERIFY(result.error.contains(QStringLiteral("Failed to parse your command x1")));
     }
 
     void reportsAServerThatIsNotThere()
