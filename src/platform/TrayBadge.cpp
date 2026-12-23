@@ -15,6 +15,15 @@ const QColor attentionColour(0xd9, 0x48, 0x3b);
 // The tray sizes of Windows, at 100% to 200% scaling, and of Linux panels.
 constexpr int traySizes[] = {16, 20, 24, 32, 40, 48, 64};
 
+// A copy to paint on in pixels. An image for a high-density screen has a device
+// pixel ratio above 1, by which QPainter would scale each position and size.
+QImage pixelCanvas(const QImage &image)
+{
+    QImage canvas = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    canvas.setDevicePixelRatio(1);
+    return canvas;
+}
+
 } // namespace
 
 QString trayBadgeText(int count) { return count > 99 ? QStringLiteral("99+") : QString::number(count); }
@@ -23,7 +32,7 @@ QImage paintTrayBadge(const QImage &image, int count)
 {
     if (count <= 0 || image.isNull())
         return image;
-    QImage result = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    QImage result = pixelCanvas(image);
     const qreal side = qMin(result.width(), result.height());
     const QString text = trayBadgeText(count);
 
@@ -49,6 +58,8 @@ QImage paintTrayBadge(const QImage &image, int count)
     painter.setFont(font);
     painter.setPen(Qt::white);
     painter.drawText(badge, Qt::AlignCenter, text);
+    painter.end();
+    result.setDevicePixelRatio(image.devicePixelRatio());
     return result;
 }
 
@@ -56,7 +67,7 @@ QImage paintAccountDots(const QImage &image, const QList<QColor> &colours)
 {
     if (colours.isEmpty() || image.isNull())
         return image;
-    QImage result = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    QImage result = pixelCanvas(image);
     const qreal side = qMin(result.width(), result.height());
     const int dots = qMin<int>(maxAccountDots, int(colours.size()));
     // Small dots in a row centred along the top edge. They sit in the margin
@@ -81,6 +92,8 @@ QImage paintAccountDots(const QImage &image, const QList<QColor> &colours)
         painter.drawEllipse(dot);
         x += diameter + gap;
     }
+    painter.end();
+    result.setDevicePixelRatio(image.devicePixelRatio());
     return result;
 }
 

@@ -50,6 +50,27 @@ private Q_SLOTS:
         QCOMPARE(QColor(three.pixel(25, 3)), QColor(Qt::blue));
     }
 
+    // A high-density screen gives an image with a device pixel ratio above 1.
+    // The same pixels must come out, whatever the ratio.
+    void paintsTheSamePixelsOnAHighDensityScreen()
+    {
+        QImage image(36, 36, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QImage dense = image;
+        dense.setDevicePixelRatio(2);
+        const QList<QColor> colours{Qt::yellow, Qt::green};
+
+        QImage dots = paintAccountDots(dense, colours);
+        QCOMPARE(dots.devicePixelRatio(), 2.0);
+        dots.setDevicePixelRatio(1);
+        QCOMPARE(dots, paintAccountDots(image, colours));
+
+        QImage badge = paintTrayBadge(dense, 3);
+        QCOMPARE(badge.devicePixelRatio(), 2.0);
+        badge.setDevicePixelRatio(1);
+        QCOMPARE(badge, paintTrayBadge(image, 3));
+    }
+
     // Saves the icons with dots, at tray sizes, when IEC_GRAB_DIR names a
     // folder, to look at them.
     void grabsTheIcons()
