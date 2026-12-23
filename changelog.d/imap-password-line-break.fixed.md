@@ -1,0 +1,1 @@
+- An IMAP password pasted with a line break no longer makes the login fail with an error such as "Failed to parse your command".

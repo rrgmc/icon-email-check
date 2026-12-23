@@ -60,6 +60,8 @@ QByteArray quote(const QString &text)
 {
     QByteArray out = "\"";
     for (const char c : text.toUtf8()) {
+        if (c == '\r' || c == '\n')
+            continue;
         if (c == '\\' || c == '"')
             out += '\\';
         out += c;
