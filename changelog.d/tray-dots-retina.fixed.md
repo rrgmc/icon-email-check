@@ -1,0 +1,2 @@
+- On a Retina or other high-density screen, the tray icon shows a dot for each account with unread mail again. The dots were drawn too large and too far right, so only the first one was visible.
+- On Windows and Linux with display scaling, the tray icon's red count badge is drawn at its proper size and place.
